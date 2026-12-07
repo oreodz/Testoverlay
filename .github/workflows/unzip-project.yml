@@ -23,6 +23,7 @@ jobs:
             [ -e "$z" ] || continue
             unzip -o "$z"
             if [ -d "dz-overlay" ]; then
+              rm -rf dz-overlay/.github
               cp -af dz-overlay/. .
               rm -rf dz-overlay
             fi
