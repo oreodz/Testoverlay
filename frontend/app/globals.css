@@ -8,8 +8,8 @@ body {
 }
 
 .dz-logo-3d {
-  background: linear-gradient(135deg, #ff4d63 0%, #ff1e38 50%, #990014 100%);
+  background: linear-gradient(135deg, #ff596d 0%, #ff1e38 50%, #8f0012 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 12px rgba(255, 30, 56, 0.75));
+  filter: drop-shadow(0 0 14px rgba(255, 30, 56, 0.8));
 }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>DZ Overlay — Coin Jar</title>
-  <script src="http://localhost:3001/socket.io/socket.io.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
   <style>
     body { background: transparent; margin: 0; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; height: 100vh; }
     .jar {
@@ -12,20 +12,15 @@
       position: relative; overflow: hidden; margin-bottom: 20px;
       box-shadow: 0 0 20px rgba(0, 212, 255, 0.35);
     }
-    .coin {
-      position: absolute; font-size: 24px; animation: dropCoin 0.8s ease-in forwards;
-    }
-    @keyframes dropCoin {
-      0% { top: -30px; }
-      100% { top: calc(100% - 34px); }
-    }
+    .coin { position: absolute; font-size: 24px; animation: dropCoin 0.8s ease-in forwards; }
+    @keyframes dropCoin { 0% { top: -30px; } 100% { top: calc(100% - 34px); } }
   </style>
 </head>
 <body>
   <div class="jar" id="jar"></div>
   <script>
     const uid = new URLSearchParams(window.location.search).get('uid') || 'user_12345';
-    const socket = io('http://localhost:3001', { query: { uid } });
+    const socket = io({ query: { uid } });
     socket.on('tiktok_event', (data) => {
       if (data.type === 'gift') {
         const jar = document.getElementById('jar');

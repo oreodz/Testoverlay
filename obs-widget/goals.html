@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>DZ Overlay — Gift Goals</title>
-  <script src="http://localhost:3001/socket.io/socket.io.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
   <style>
     body { background: transparent; margin: 0; font-family: 'Cairo', sans-serif; color: #fff; }
@@ -22,7 +22,7 @@
   </style>
 </head>
 <body>
-  <div class="goal-card">
+  <div class="goal-card" id="goal-card">
     <div class="header">
       <span id="goal-title">هدف الهدايا اليومي</span>
       <span id="goal-nums">0 / 5000</span>
@@ -31,12 +31,18 @@
   </div>
   <script>
     const uid = new URLSearchParams(window.location.search).get('uid') || 'user_12345';
-    const socket = io('http://localhost:3001', { query: { uid } });
+    const socket = io({ query: { uid } });
     socket.on('goal_update', (goal) => {
+      if (!goal) return;
       document.getElementById('goal-title').innerText = goal.title || 'هدف الهدايا';
       document.getElementById('goal-nums').innerText = `${goal.currentCoins} / ${goal.targetCoins}`;
       const pct = Math.min(100, Math.round((goal.currentCoins / Math.max(1, goal.targetCoins)) * 100));
-      document.getElementById('goal-fill').style.width = pct + '%';
+      const fill = document.getElementById('goal-fill');
+      fill.style.width = pct + '%';
+      if (goal.barColor) {
+        fill.style.background = `linear-gradient(90deg, ${goal.barColor}, #00d4ff)`;
+        document.getElementById('goal-card').style.borderColor = goal.barColor;
+      }
     });
   </script>
 </body>

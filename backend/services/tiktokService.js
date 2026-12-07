@@ -31,7 +31,7 @@ function connectTikTokLive(uid, tiktokUsername, io, onEvent) {
 
   tiktokLiveConnection.on('gift', (data) => {
     if (data.giftType === 1 && !data.repeatEnd) return;
-    const payload = {
+    onEvent(uid, {
       type: 'gift',
       user: data.uniqueId,
       nickname: data.nickname,
@@ -39,8 +39,7 @@ function connectTikTokLive(uid, tiktokUsername, io, onEvent) {
       amount: data.repeatCount || 1,
       coins: (data.diamondCount || 1) * (data.repeatCount || 1),
       profilePic: data.profilePictureUrl || 'https://i.pravatar.cc/150?img=1',
-    };
-    onEvent(uid, payload);
+    });
   });
 
   tiktokLiveConnection.on('follow', (data) => {

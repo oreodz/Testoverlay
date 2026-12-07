@@ -2,13 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <title>DZ Overlay — TTS Widget</title>
-  <script src="http://localhost:3001/socket.io/socket.io.js"></script>
+  <title>DZ Overlay — TTS</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap" rel="stylesheet">
   <style>
-    body { background: transparent; margin: 0; font-family: sans-serif; }
+    body { background: transparent; margin: 0; font-family: 'Cairo', sans-serif; }
     #tts-badge {
       display: none; padding: 10px 18px; border-radius: 12px;
-      background: rgba(10, 10, 15, 0.85); color: #00d4ff;
+      background: rgba(10, 10, 15, 0.88); color: #00d4ff;
       border: 1px solid #00d4ff; font-size: 16px;
     }
   </style>
@@ -17,7 +18,7 @@
   <div id="tts-badge">🔊 <span id="tts-text"></span></div>
   <script>
     const uid = new URLSearchParams(window.location.search).get('uid') || 'user_12345';
-    const socket = io('http://localhost:3001', { query: { uid } });
+    const socket = io({ query: { uid } });
     socket.on('tts_event', (data) => {
       const badge = document.getElementById('tts-badge');
       document.getElementById('tts-text').innerText = data.text;

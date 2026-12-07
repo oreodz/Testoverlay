@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <title>DZ Overlay — Top Supporters</title>
-  <script src="http://localhost:3001/socket.io/socket.io.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
   <style>
     body { background: transparent; margin: 0; font-family: 'Cairo', sans-serif; color: #fff; }
     .board {
-      width: 340px; background: rgba(12, 12, 16, 0.85);
+      width: 340px; background: rgba(12, 12, 16, 0.88);
       border: 1px solid rgba(255, 30, 56, 0.7); border-radius: 16px;
       padding: 16px; box-shadow: 0 0 20px rgba(255, 30, 56, 0.35);
     }
@@ -30,7 +30,7 @@
   </div>
   <script>
     const uid = new URLSearchParams(window.location.search).get('uid') || 'user_12345';
-    const socket = io('http://localhost:3001', { query: { uid } });
+    const socket = io({ query: { uid } });
     socket.on('leaderboard_update', (items) => {
       const list = document.getElementById('list');
       if (!items || !items.length) return;

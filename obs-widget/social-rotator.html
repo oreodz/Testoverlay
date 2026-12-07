@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>DZ Overlay — Social Rotator</title>
-  <script src="http://localhost:3001/socket.io/socket.io.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap" rel="stylesheet">
   <style>
     body { background: transparent; margin: 0; font-family: 'Cairo', sans-serif; }
@@ -23,7 +23,7 @@
   </div>
   <script>
     const uid = new URLSearchParams(window.location.search).get('uid') || 'user_12345';
-    const socket = io('http://localhost:3001', { query: { uid } });
+    const socket = io({ query: { uid } });
     let items = [
       { platform: 'TikTok', handle: '@dz_overlay' },
       { platform: 'Instagram', handle: '@dz.overlay' },

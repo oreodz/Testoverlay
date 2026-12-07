@@ -2,21 +2,22 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <title>DZ Overlay — Alerts Widget</title>
-  <script src="http://localhost:3001/socket.io/socket.io.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+  <title>DZ Overlay — Alerts</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
   <style>
-    body { background: transparent; margin: 0; overflow: hidden; font-family: 'Cairo', sans-serif; }
+    :root { --primary: #ff1e38; --accent: #00d4ff; --font: 'Cairo', sans-serif; }
+    body { background: transparent; margin: 0; overflow: hidden; font-family: var(--font); }
     #alert-container {
       display: none; position: absolute; top: 50%; left: 50%;
       transform: translate(-50%, -50%); text-align: center;
-      background: rgba(10, 10, 14, 0.88);
-      border: 2px solid #ff1e38; border-radius: 18px; padding: 24px 44px;
-      box-shadow: 0 0 28px rgba(255, 30, 56, 0.7), inset 0 0 18px rgba(0, 212, 255, 0.2);
+      background: rgba(10, 10, 14, 0.9);
+      border: 2px solid var(--primary); border-radius: 18px; padding: 24px 44px;
+      box-shadow: 0 0 28px var(--primary), inset 0 0 18px rgba(0, 212, 255, 0.2);
       animation: popIn 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28);
     }
-    #user-pic { width: 88px; height: 88px; border-radius: 50%; border: 3px solid #00d4ff; object-fit: cover; }
-    #user-name { color: #ffffff; margin: 12px 0 4px; font-size: 26px; text-shadow: 0 0 10px rgba(255,30,56,0.8); }
+    #user-pic { width: 88px; height: 88px; border-radius: 50%; border: 3px solid var(--accent); object-fit: cover; }
+    #user-name { color: #ffffff; margin: 12px 0 4px; font-size: 26px; text-shadow: 0 0 10px var(--primary); }
     #message { color: #ffd1d6; font-size: 19px; margin: 0; }
     @keyframes popIn {
       0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
@@ -31,11 +32,38 @@
     <p id="message">أرسل هدية!</p>
   </div>
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const uid = params.get('uid') || 'user_12345';
-    const socket = io('http://localhost:3001', { query: { uid } });
+    const uid = new URLSearchParams(window.location.search).get('uid') || 'user_12345';
+    const socket = io({ query: { uid } });
     const queue = [];
     let showing = false;
+    let alertCfg = { primaryColor: '#ff1e38', accentColor: '#00d4ff', font: 'Cairo', durationMs: 5000, soundEnabled: true };
+
+    function playChime() {
+      if (!alertCfg.soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+      } catch (_) {}
+    }
+
+    socket.on('config_updated', (cfg) => {
+      if (cfg?.alerts) {
+        alertCfg = { ...alertCfg, ...cfg.alerts };
+        document.documentElement.style.setProperty('--primary', alertCfg.primaryColor);
+        document.documentElement.style.setProperty('--accent', alertCfg.accentColor);
+        document.documentElement.style.setProperty('--font', `'${alertCfg.font}', sans-serif`);
+      }
+    });
 
     function processQueue() {
       if (showing || queue.length === 0) return;
@@ -50,13 +78,14 @@
       } else if (data.type === 'like') {
         document.getElementById('message').innerText = `أرسل ${data.likeCount || 10} إعجاب!`;
       }
+      playChime();
       const box = document.getElementById('alert-container');
       box.style.display = 'block';
       setTimeout(() => {
         box.style.display = 'none';
         showing = false;
         processQueue();
-      }, 5000);
+      }, Number(alertCfg.durationMs) || 5000);
     }
 
     socket.on('tiktok_event', (data) => {

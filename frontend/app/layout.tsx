@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'DZ Overlay — TikTok Live Overlays & Widgets',
+  title: 'DZ Overlay — TikTok Live Overlays & Widgets SaaS',
   description: 'منصة إدارة وتفاعل البث المباشر لصناع محتوى TikTok Live',
 };
 

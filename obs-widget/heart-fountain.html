@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>DZ Overlay — Heart Fountain</title>
-  <script src="http://localhost:3001/socket.io/socket.io.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
   <style>
     body { background: transparent; margin: 0; overflow: hidden; height: 100vh; }
     .heart {
@@ -20,8 +20,8 @@
 <body>
   <script>
     const uid = new URLSearchParams(window.location.search).get('uid') || 'user_12345';
-    const socket = io('http://localhost:3001', { query: { uid } });
-    function spawnHearts(count = 6) {
+    const socket = io({ query: { uid } });
+    function spawnHearts(count = 8) {
       for (let i = 0; i < Math.min(count, 20); i++) {
         const el = document.createElement('div');
         el.className = 'heart';
