@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'dz-overlay.zip'
+      - '.github/workflows/unzip-project.yml'
   workflow_dispatch:
 
 permissions:
@@ -21,7 +22,7 @@ jobs:
         run: |
           unzip -o dz-overlay.zip
           if [ -d "dz-overlay" ]; then
-            cp -r dz-overlay/. .
+            cp -af dz-overlay/. .
             rm -rf dz-overlay
           fi
           rm -f dz-overlay.zip
