@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>DZ Overlay — Gift Goals</title>
+  <script src="http://localhost:3001/socket.io/socket.io.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    body { background: transparent; margin: 0; font-family: 'Cairo', sans-serif; color: #fff; }
+    .goal-card {
+      width: 420px; background: rgba(12, 12, 16, 0.88);
+      border: 1px solid #ff1e38; border-radius: 14px; padding: 14px 18px;
+      box-shadow: 0 0 18px rgba(255, 30, 56, 0.4);
+    }
+    .header { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; margin-bottom: 10px; }
+    .track { width: 100%; height: 22px; background: #1e1e26; border-radius: 999px; overflow: hidden; }
+    .fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #ff1e38, #00d4ff);
+      transition: width 0.6s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="goal-card">
+    <div class="header">
+      <span id="goal-title">هدف الهدايا اليومي</span>
+      <span id="goal-nums">0 / 5000</span>
+    </div>
+    <div class="track"><div class="fill" id="goal-fill"></div></div>
+  </div>
+  <script>
+    const uid = new URLSearchParams(window.location.search).get('uid') || 'user_12345';
+    const socket = io('http://localhost:3001', { query: { uid } });
+    socket.on('goal_update', (goal) => {
+      document.getElementById('goal-title').innerText = goal.title || 'هدف الهدايا';
+      document.getElementById('goal-nums').innerText = `${goal.currentCoins} / ${goal.targetCoins}`;
+      const pct = Math.min(100, Math.round((goal.currentCoins / Math.max(1, goal.targetCoins)) * 100));
+      document.getElementById('goal-fill').style.width = pct + '%';
+    });
+  </script>
+</body>
+</html>

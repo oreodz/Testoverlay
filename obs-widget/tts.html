@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>DZ Overlay — TTS Widget</title>
+  <script src="http://localhost:3001/socket.io/socket.io.js"></script>
+  <style>
+    body { background: transparent; margin: 0; font-family: sans-serif; }
+    #tts-badge {
+      display: none; padding: 10px 18px; border-radius: 12px;
+      background: rgba(10, 10, 15, 0.85); color: #00d4ff;
+      border: 1px solid #00d4ff; font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="tts-badge">🔊 <span id="tts-text"></span></div>
+  <script>
+    const uid = new URLSearchParams(window.location.search).get('uid') || 'user_12345';
+    const socket = io('http://localhost:3001', { query: { uid } });
+    socket.on('tts_event', (data) => {
+      const badge = document.getElementById('tts-badge');
+      document.getElementById('tts-text').innerText = data.text;
+      badge.style.display = 'inline-block';
+      if (!data.fallback && data.audioBase64) {
+        const audio = new Audio('data:audio/mp3;base64,' + data.audioBase64);
+        audio.play().catch(() => {});
+      } else if ('speechSynthesis' in window) {
+        const utter = new SpeechSynthesisUtterance(data.text);
+        utter.lang = data.lang || 'ar-SA';
+        window.speechSynthesis.speak(utter);
+      }
+      setTimeout(() => { badge.style.display = 'none'; }, 4500);
+    });
+  </script>
+</body>
+</html>

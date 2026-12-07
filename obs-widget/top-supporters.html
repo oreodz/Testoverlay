@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>DZ Overlay — Top Supporters</title>
+  <script src="http://localhost:3001/socket.io/socket.io.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    body { background: transparent; margin: 0; font-family: 'Cairo', sans-serif; color: #fff; }
+    .board {
+      width: 340px; background: rgba(12, 12, 16, 0.85);
+      border: 1px solid rgba(255, 30, 56, 0.7); border-radius: 16px;
+      padding: 16px; box-shadow: 0 0 20px rgba(255, 30, 56, 0.35);
+    }
+    .title { font-size: 18px; font-weight: 800; color: #ff4d63; margin-bottom: 12px; display: flex; justify-content: space-between; }
+    .row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; margin-bottom: 8px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05); border-right: 3px solid #00d4ff;
+    }
+    .left { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #ff1e38; }
+    .coins { color: #00d4ff; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <div class="title"><span>أبرز الداعمين</span><span>TOP 5</span></div>
+    <div id="list"><div style="color:#888;font-size:14px;">بانتظار الهدايا...</div></div>
+  </div>
+  <script>
+    const uid = new URLSearchParams(window.location.search).get('uid') || 'user_12345';
+    const socket = io('http://localhost:3001', { query: { uid } });
+    socket.on('leaderboard_update', (items) => {
+      const list = document.getElementById('list');
+      if (!items || !items.length) return;
+      list.innerHTML = items.slice(0, 5).map((item, idx) => `
+        <div class="row">
+          <div class="left">
+            <span>#${idx + 1}</span>
+            <img class="avatar" src="${item.profilePic || 'https://i.pravatar.cc/150?img=1'}" />
+            <span>${item.user}</span>
+          </div>
+          <span class="coins">${item.coins} 🪙</span>
+        </div>
+      `).join('');
+    });
+  </script>
+</body>
+</html>

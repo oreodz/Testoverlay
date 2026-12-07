@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>DZ Overlay — Social Rotator</title>
+  <script src="http://localhost:3001/socket.io/socket.io.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap" rel="stylesheet">
+  <style>
+    body { background: transparent; margin: 0; font-family: 'Cairo', sans-serif; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: rgba(12, 12, 16, 0.88); border: 1px solid #00d4ff;
+      border-radius: 999px; padding: 10px 22px; color: #fff;
+      box-shadow: 0 0 15px rgba(0, 212, 255, 0.35);
+    }
+    .platform { color: #ff1e38; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <div class="pill">
+    <span class="platform" id="platform">TikTok</span>
+    <span id="handle">@dz_overlay</span>
+  </div>
+  <script>
+    const uid = new URLSearchParams(window.location.search).get('uid') || 'user_12345';
+    const socket = io('http://localhost:3001', { query: { uid } });
+    let items = [
+      { platform: 'TikTok', handle: '@dz_overlay' },
+      { platform: 'Instagram', handle: '@dz.overlay' },
+      { platform: 'YouTube', handle: 'DZ Overlay Official' },
+    ];
+    let idx = 0;
+    socket.on('config_updated', (cfg) => {
+      if (cfg.socialRotator?.items?.length) items = cfg.socialRotator.items;
+    });
+    setInterval(() => {
+      idx = (idx + 1) % items.length;
+      document.getElementById('platform').innerText = items[idx].platform;
+      document.getElementById('handle').innerText = items[idx].handle;
+    }, 5000);
+  </script>
+</body>
+</html>

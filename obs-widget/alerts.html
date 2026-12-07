@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>DZ Overlay — Alerts Widget</title>
+  <script src="http://localhost:3001/socket.io/socket.io.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    body { background: transparent; margin: 0; overflow: hidden; font-family: 'Cairo', sans-serif; }
+    #alert-container {
+      display: none; position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%); text-align: center;
+      background: rgba(10, 10, 14, 0.88);
+      border: 2px solid #ff1e38; border-radius: 18px; padding: 24px 44px;
+      box-shadow: 0 0 28px rgba(255, 30, 56, 0.7), inset 0 0 18px rgba(0, 212, 255, 0.2);
+      animation: popIn 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    #user-pic { width: 88px; height: 88px; border-radius: 50%; border: 3px solid #00d4ff; object-fit: cover; }
+    #user-name { color: #ffffff; margin: 12px 0 4px; font-size: 26px; text-shadow: 0 0 10px rgba(255,30,56,0.8); }
+    #message { color: #ffd1d6; font-size: 19px; margin: 0; }
+    @keyframes popIn {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="alert-container">
+    <img id="user-pic" src="" alt="User" />
+    <h1 id="user-name">اسم المستخدم</h1>
+    <p id="message">أرسل هدية!</p>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const uid = params.get('uid') || 'user_12345';
+    const socket = io('http://localhost:3001', { query: { uid } });
+    const queue = [];
+    let showing = false;
+
+    function processQueue() {
+      if (showing || queue.length === 0) return;
+      showing = true;
+      const data = queue.shift();
+      document.getElementById('user-name').innerText = data.user || 'مستخدم';
+      document.getElementById('user-pic').src = data.profilePic || 'https://i.pravatar.cc/150?img=1';
+      if (data.type === 'gift') {
+        document.getElementById('message').innerText = `أرسل ${data.giftName} x${data.amount}!`;
+      } else if (data.type === 'follow') {
+        document.getElementById('message').innerText = 'انضم للمتابعين الآن!';
+      } else if (data.type === 'like') {
+        document.getElementById('message').innerText = `أرسل ${data.likeCount || 10} إعجاب!`;
+      }
+      const box = document.getElementById('alert-container');
+      box.style.display = 'block';
+      setTimeout(() => {
+        box.style.display = 'none';
+        showing = false;
+        processQueue();
+      }, 5000);
+    }
+
+    socket.on('tiktok_event', (data) => {
+      if (['gift', 'follow', 'like'].includes(data.type)) {
+        queue.push(data);
+        processQueue();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>DZ Overlay — Heart Fountain</title>
+  <script src="http://localhost:3001/socket.io/socket.io.js"></script>
+  <style>
+    body { background: transparent; margin: 0; overflow: hidden; height: 100vh; }
+    .heart {
+      position: absolute; bottom: 0; font-size: 30px;
+      animation: floatUp 2.6s ease-out forwards;
+      filter: drop-shadow(0 0 8px #ff1e38);
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.7); opacity: 1; }
+      100% { transform: translateY(-85vh) scale(1.4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    const uid = new URLSearchParams(window.location.search).get('uid') || 'user_12345';
+    const socket = io('http://localhost:3001', { query: { uid } });
+    function spawnHearts(count = 6) {
+      for (let i = 0; i < Math.min(count, 20); i++) {
+        const el = document.createElement('div');
+        el.className = 'heart';
+        el.innerText = Math.random() > 0.3 ? '❤️' : '💙';
+        el.style.left = (15 + Math.random() * 70) + 'vw';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2700);
+      }
+    }
+    socket.on('tiktok_event', (data) => {
+      if (data.type === 'like' || data.type === 'gift') spawnHearts(8);
+    });
+  </script>
+</body>
+</html>
