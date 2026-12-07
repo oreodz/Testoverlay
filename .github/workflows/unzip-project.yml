@@ -3,7 +3,7 @@ name: Auto Unzip Project
 on:
   push:
     paths:
-      - 'dz-overlay.zip'
+      - '*.zip'
       - '.github/workflows/unzip-project.yml'
   workflow_dispatch:
 
@@ -17,15 +17,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract dz-overlay.zip
-        if: hashFiles('dz-overlay.zip') != ''
+      - name: Extract zip file
         run: |
-          unzip -o dz-overlay.zip
-          if [ -d "dz-overlay" ]; then
-            cp -af dz-overlay/. .
-            rm -rf dz-overlay
-          fi
-          rm -f dz-overlay.zip
+          for z in *.zip; do
+            [ -e "$z" ] || continue
+            unzip -o "$z"
+            if [ -d "dz-overlay" ]; then
+              cp -af dz-overlay/. .
+              rm -rf dz-overlay
+            fi
+            rm -f "$z"
+          done
 
       - name: Commit extracted files
         run: |
